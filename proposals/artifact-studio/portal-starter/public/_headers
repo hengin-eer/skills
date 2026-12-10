@@ -1,0 +1,12 @@
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: private, no-cache
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'
+
+# アーティファクトは外部の文章から生成することがあるので、ポータル本体とは別オリジン扱い（sandbox）にして
+# 通信も禁止する。混入したスクリプトがポータルのデータやログイン状態に触れないようにするため。
+/a/*
+  ! Content-Security-Policy
+  Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals; default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'

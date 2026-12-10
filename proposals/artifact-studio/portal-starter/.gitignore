@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+# ビルドのたびに作り直す
+public/manifest.json
+public/search.json

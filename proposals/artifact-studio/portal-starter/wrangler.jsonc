@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "artifact-portal",
+  "compatibility_date": "2026-12-01",
+
+  // 公開事故を防ぐため、初期状態ではどの URL からも到達できないようにしてある。
+  // 手順（README「初回セットアップ」）で Cloudflare Access を有効にした後に
+  // workers_dev を true にする。preview_urls は使わないので false のまま。
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // 静的アセットだけの Worker（サーバー側コードなし）
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

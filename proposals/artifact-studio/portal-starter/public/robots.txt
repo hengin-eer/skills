@@ -1,0 +1,4 @@
+# これは行儀のよいクローラーへのお願いで、アクセス制限ではありません。
+# 閲覧の制限は Cloudflare Access で行います。
+User-agent: *
+Disallow: /

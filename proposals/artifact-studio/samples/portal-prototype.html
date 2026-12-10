@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Artifact Portal（プロトタイプ）</title>
+<meta name="artifact:type" content="portal">
+<meta name="artifact:created" content="2026-12-10">
+<meta name="artifact:agent" content="claude-code">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eef0f4; --fg:#171c26; --fg-muted:#4d5666; --border:#d9dde5; --border-strong:#8a93a3;
+  --accent:#1d58b8; --accent-soft:#e7effc; --accent-fg:#ffffff; --warn:#845000; --warn-soft:#fdf0d8; --danger:#a8201a; --danger-soft:#fce9e7;
+  --font:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0f1217; --surface:#181c24; --surface-2:#222833; --fg:#e9ecf2; --fg-muted:#aab3c2; --border:#2e3543; --border-strong:#6d788c;
+    --accent:#8ab4ff; --accent-soft:#172947; --accent-fg:#0b1220; --warn:#f0bd62; --warn-soft:#36290f; --danger:#ff9d94; --danger-soft:#3d1c1a}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 var(--font);overflow-wrap:anywhere;line-break:strict}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px calc(10px) 16px}
+.top-row{display:flex;gap:12px;align-items:center;max-width:1440px;margin:0 auto}
+h1{font-size:1.05rem;margin:0;white-space:nowrap}
+.search{flex:1;min-width:0;font-size:16px;background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:7px 16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1440px;margin:0 auto;padding:12px 16px 48px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.filters select{font-size:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;max-width:100%}
+@media (max-width:959px){.filters{flex-wrap:nowrap;overflow-x:auto;padding:2px}.filters>*{flex:none}}
+.toggle{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.tags{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px}
+.tags .toggle{white-space:nowrap;font-size:.82rem;padding:3px 11px}
+.count{color:var(--fg-muted);font-size:.82rem;margin:0 0 8px}
+.group{font-size:.8rem;color:var(--fg-muted);margin:18px 0 6px;font-weight:700}
+.cards{list-style:none;margin:0;padding:0}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+.card[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card-open{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 48px 11px 16px;border-radius:12px}
+.card-title{display:block;font-weight:700;line-height:1.5}
+.card.read .card-title{font-weight:400;color:var(--fg-muted)}
+.unread-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:7px;vertical-align:1px}
+.card-desc{display:block;color:var(--fg-muted);font-size:.86rem;margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;font-size:.72rem;align-items:center}
+.chip{border:1px solid var(--border);border-radius:999px;padding:0 8px;color:var(--fg-muted)}
+.chip.type{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
+.chip.ask{background:var(--danger-soft);border-color:transparent;color:var(--danger);font-weight:700}
+.chip.dummy{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.star{position:absolute;top:6px;right:6px;background:none;border:0;font-size:1.2rem;width:40px;height:40px;color:var(--fg-muted)}
+.star[aria-pressed="true"]{color:var(--warn)}
+.empty{padding:32px 16px;text-align:center;color:var(--fg-muted);border:1px dashed var(--border-strong);border-radius:12px}
+.viewer{position:fixed;inset:0;z-index:5;background:var(--surface);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.viewer-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)}
+.viewer-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:.9rem;margin:0}
+.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-decoration:none;color:var(--fg);white-space:nowrap;font-size:.85rem;min-height:36px;display:inline-flex;align-items:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.viewer iframe{flex:1;border:0;width:100%;background:var(--bg)}
+.placeholder{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--fg-muted)}
+.review{border-top:1px solid var(--border);padding:8px 12px}
+.review summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:32px}
+.review textarea{width:100%;min-height:72px;font-size:16px;background:var(--bg);border:1px solid var(--border-strong);border-radius:8px;padding:8px;margin:6px 0}
+.review .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{font-size:.8rem;color:var(--fg-muted)}
+.blank{display:none}
+@media (min-width:960px){
+  .layout{grid-template-columns:minmax(320px,420px) minmax(0,1fr)}
+  .viewer,.blank{position:sticky;top:70px;height:calc(100vh - 86px);border:1px solid var(--border);border-radius:12px;overflow:hidden;z-index:1;grid-column:2;grid-row:1}
+  .blank{display:flex;align-items:center;justify-content:center;color:var(--fg-muted);border-style:dashed}
+  .close{display:none}
+  .list-col{grid-column:1;grid-row:1;min-width:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <h1>Artifact Portal</h1>
+    <input class="search" id="q" type="search" placeholder="全文検索（スペースで AND）" aria-label="全文検索">
+  </div>
+</header>
+
+<main class="layout">
+  <div class="list-col">
+    <div class="filters">
+      <select id="f-type" aria-label="カテゴリ"></select>
+      <select id="f-agent" aria-label="生成エージェント"></select>
+      <select id="f-project" aria-label="プロジェクト"></select>
+      <select id="f-since" aria-label="期間">
+        <option value="0">全期間</option><option value="7">直近7日</option><option value="30">直近30日</option><option value="90">直近90日</option>
+      </select>
+      <button type="button" class="toggle" id="f-unread" aria-pressed="false">未読のみ</button>
+      <button type="button" class="toggle" id="f-star" aria-pressed="false">★のみ</button>
+      <button type="button" class="toggle" id="f-group" aria-pressed="false">プロジェクト別</button>
+    </div>
+    <div class="tags" id="tags" role="group" aria-label="タグ"></div>
+    <p class="count" id="count" aria-live="polite">読み込み中…</p>
+    <div id="list"></div>
+    <noscript><p class="empty">一覧の表示には JavaScript が必要です。</p></noscript>
+  </div>
+
+  <div class="blank" id="blank">左の一覧からページを選ぶと、ここで読めます</div>
+
+  <section class="viewer" id="viewer" hidden aria-label="レビュー">
+    <div class="viewer-bar">
+      <button type="button" class="btn close" id="v-close">← 一覧</button>
+      <h2 class="viewer-title" id="v-title"></h2>
+      <button type="button" class="btn" id="v-unread">未読に戻す</button>
+      <a class="btn" id="v-open" target="_blank" rel="noopener">全画面</a>
+    </div>
+    <iframe id="v-frame" title="アーティファクト本文" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="clipboard-write *"></iframe>
+    <div class="placeholder" id="v-placeholder" hidden>これはダミーカードです。<br>本文はありません。</div>
+    <details class="review">
+      <summary>レビューコメントを書く</summary>
+      <textarea id="v-comment" aria-label="レビューコメント" placeholder="例: 2章の表に費用の列を足して"></textarea>
+      <div class="actions">
+        <button type="button" class="btn primary" id="v-copy">エージェント向けにコピー</button>
+        <span class="status" id="v-status">コメントはこの端末に下書き保存されます</span>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script type="application/json" id="portal-data">{"items":[{"path":"proposal-artifact-studio.html","title":"artifact-studio 設計提案","description":"HTML生成スキルと非公開ポータルの2点セットを作る。見た目はテンプレート、最低品質は検証スクリプトで守る。","type":"decision","created":"2026-12-10","agent":"claude-code","model":"claude-sonnet-5-5","project":"artifact-studio","tags":["skill","cloudflare","design-system"],"asks":8,"text":"本文へ移動 意思決定 2026-12-10 提案 v0.1 要判断 8件 artifact-studio：長い報告を、読んですぐ判断できる1ページにする HTML 生成スキルと非公開ポータルの2点セットを作る。見た目はテンプレートで固定し、最低品質は検証スクリプトで守り、公開は認証の内側だけにする。 TL;DR 作るもの ：どのエージェントでも使えるスキル ＋ Cloudflare Workers で動く自分専用ポータル 一番の落とし穴 ：Workers の URL は放置すると誰でも開ける。初期値を「どこからも開けない」にした あなたの番 ：赤枠の8件を選んで、末尾の「回答をコピー」を押す。未回答は推奨案で進める ポータルの固定費（見込み） ¥0 静的アセットの配信は無料。独自ドメインは別 生成後の公開手順 2コマンド 取り込み → デプロイ 自動検査する必須ルール 13 うち3つは部分的な検査 外部への依存 0 CDN・Web フォントなし。オフラインで読める なぜ HTML 全体像 みのるん式 デザイン 部品 文章と図 厳しさ ポータル 公開範囲 マルチAI 落とし穴 次の手順 人間が読むものだけを HTML にする 詰まるのはエージェントの速さではなく、読んで判断する人間です。Markdown の長文はスマホで表が崩れ、図が描けず、結論と要判断が埋もれます。 次に読むのは誰？ AI・Git の差分 人間 Markdown SKILL.md・README 10行以内で、図表も不要？ はい いいえ チャットで回答 HTML 比較・図・判断点 図1：形式は「次の読者」で決める。 代償もある HTML は出力トークンと生成時間が増え、Git の差分も読みにくくなります。CSS を毎回書かせずテンプレートをコピーすることで、増分を本文だけにします。 どのくらい長ければ HTML にする？ A：10行超などの条件（推奨） 短い回答はチャットで済む。 B：3行超か表が1つでも（みのるん式） 全部が一覧にたまる。時間とトークンは増える。 生成から閲覧、指摘の戻しまでを1つの輪にする エージェント スキルを読む 単一 HTML テンプレートから 検証スクリプト 違反があれば停止 あなた PC・スマホ Access 本人だけ通す ポータル Workers 静的配信 生成 検査 公開 ログイン 読む コメントを返す 図2：公開の矢印だけは、人間が指示したときにしか動かさない。 みのるん式から「判断を軽くする置き方」を取り入れる みのるんさん（@minorun365）の公開資料の中心は、長い報告を HTML にして、人間の判断を軽くすることです。 みのるん式 この提案 扱い チャットには結論とリンクだけ スキルの手順に明記 ◎ 採用 判断点は末尾でなく該当箇所に。推奨つき 赤枠の要判断カード（このページで実演中） ◎ 採用 返事がなければ OK。回答はコピーで戻す 「回答をコピー」。未回答は推奨案 ◎ 採用 同じ指摘の2回目は自動チェックにする 検証スクリプトに追加していく ◎ 採用 3行超か表1つで HTML 10行超などに緩める（Q7） △ 調整 AWS の S3・CloudFront・Cognito など Workers 静的配信 ＋ Cloudflare Access △ 置換 既読の端末間同期・期限つき共有 URL 初期版では作らない × 見送り 登壇では結論を先に出さない 資料は逆に結論ファースト × 逆にする 出典（6件） 認知負荷の減らし方（Speaker Deck） Claude Codeを「使うほど育つ」AI秘書にするノウハウ（Speaker Deck） minorun365/html-share（GitHub） minorun365/minorun-marp-skill（GitHub） 「HTML共有くん」を作りました（Qiita） ほな、AI出力ももうMarkdownやなくてHTMLにしよか（Zenn・別の著者） 「Artifact Share」という名称の事例は、今回の検索では確認できませんでした。 デザインは「日本語が読みやすい」を最優先に固定する 本文 16px 行間 1.8 1行の長さ 約40字 max-width 42em コントラスト比 4.5:1 WCAG AA 以上を自動計算 色は意味ごとに変数で持ち、OS の設定に合わせてダークモードに切り替わります。印刷時は強制的にライト配色になります。 accent 強調 info 前提 decision 決定 ok 行動・良 warn 注意 danger 要判断・危険 フォント・レイアウト・印刷の仕様 端末のフォントを使う（Hiragino → Noto Sans JP → Yu Gothic UI）。ダウンロードはしない 1カラムが基本。2カラムは見比べるときだけで、狭い画面では縦に積む 表は枠の中で横スクロール、またはカードに変形。図は縮めずに枠内スクロール 印刷は A4。図やカードを改ページで割らず、畳んだ内容は開いて出す デザインの基調は？ A：ライト基調 ＋ ダーク追従（推奨） 長文と印刷に強い。このページがその見本。 B：ダーク固定 見栄えは出るが、印刷が面倒になる。 部品は「何を伝えたいか」で選ぶ 伝えたいこと 部品 やりがちな失敗 全体の結論 Hero ＋ TL;DR 前置きや目次を書く 判断を左右する数字 KPI カード帯 比較対象がない 案 × 観点の比較 比較マトリクス 記号だけで理由がない 見落とされると困る点 Callout 3つ以上続けて全部埋もれる 選んでほしい 要判断カード 推奨を書かない 関係・分岐 インライン SVG 箱が10個以上ある 一方向の流れ CSS flow 分岐があるのに使う 順番・時期 タイムライン 順番に意味がない 読まなくてもよい詳細 アコーディオン 結論や注意まで畳む 見本：Callout の4種類 前提 対象は個人で使う資料です。 残りの3種類（決定・注意・行動）を見る 決定 ポータルは静的配信だけで作る。 注意 noindex はアクセス制限ではない。 次にやること Access を設定してから中身を載せる。 見本：修正前後は左右に並べる 本ポータルは様々な状況において柔軟かつ安全にご利用いただける設計となっております。 ログインした本人だけが読めます。未ログインで開けないことは、デプロイのたびに自動で確認します。 見本：コードと注釈を対応させる \"workers_dev\": false, // 1 \"preview_urls\": false, // 2 \"assets\": { \"directory\": \"./public\" // 3 } 認証を設定するまで、本番 URL を開けないようにする プレビュー URL は別扱いなので、こちらも切る このフォルダの中身がそのまま配信される 文章は結論から、図は「関係」を見せるときだけ 結論1行 何をするのか TL;DR 3項目まで 根拠 1セクション1メッセージ 詳細 畳んでおく 型 守ること 見出し 話題名ではなく結論を文で書く。見出しだけ読めば筋が通る かたまり 段落は200字、箇条書きは5項目（上限7） 具体性 「大幅に改善」ではなく「640ms → 180ms」（例） So What 事実の後に「だから何をするか」を1文 図にする条件 3要素以上の関係、分岐のある流れ、階層、2軸の比較 SVG は日本語の文字幅を先に計算する 悪い例：箱が文字より狭い 文字の幅 150 ＞ 箱 130 良い例：文字幅 ＋ 余白 24 全角十文字の見出し例 15 × 10文字 ＝ 150 図3：全角は font-size × 1.0、半角は × 0.6 で見積もる。ノードは1図に7個まで。 厳しさは3段階。揃える所と、任せる所を分ける MUST 破ると検証が失敗する 単一ファイルで完結 viewport がある 冒頭に TL;DR SVG の文字が切れない コントラスト AA 途中切れ・秘密情報がない SHOULD 警告が出る。理由があれば外せる 内容に合う部品を選ぶ 複雑な概念には図 JS なしで段階的に開示 印刷とダークモード対応 表は狭い画面でも読める 段落と箇条書きは短く MAY 自由。モデルの個性が出てよい 種別のアクセント色 レイアウトの変化 図の表現の工夫 補助的な演出 小さな操作（絞り込み等） 種別プリセットは6つ 種別 用途 冒頭に置くもの architecture 技術設計書 構成図と採用理由 research 調査レポート 分かったことと確度 decision 比較・意思決定 推奨案と理由 brief 議事・進捗 状態と次の行動 review コードレビュー解説 マージ可否と最重要の指摘 study 学習ノート この1ページで分かること 検証の厳しさは、ふだんどこにする？ A：標準 — MUST だけ失敗（推奨） 手が止まりにくい。公開時は秘密情報の検査が加わる。 B：strict — 警告も失敗 見た目は揃うが、直しの往復が増える。 ポータルはサーバー側コードなしで始める 新しい順の一覧に、全文検索、カテゴリ・エージェント・タグ・期間の絞り込み、未読とスターを付けます。PC は一覧とプレビューの2画面、スマホはタップで全画面です。 動くプロトタイプを開く 1. 生成 スキルで作る 2. 検証 違反 0 にする 3. 取り込み ポータルに追加 4. 公開 deploy 5. 確認 check:private 観点 A：静的配信のみ（推奨） B：Workers ＋ R2・KV 書くコード ○ ビルドだけ × API と認可 費用 ○ 配信は無料 △ 無料枠の管理が必要 規模 △ Free は2万ファイル ○ 余裕がある Git の肥大化 △ 履歴にたまる ○ 本文は Git の外 差し戻し ○ Git で戻せる △ 自作する スマホから公開・既読同期 × できない ○ できる B に移る目安：リポジトリが 500MB を超える、5,000ページを超える、端末間の同期が必要になる（目安であり、サービスの制限ではありません）。 保存方式は？ A：静的配信のみ（推奨） 困ってから B に移れる。HTML ファイルはそのまま使える。 B：最初から R2・KV 認可まわりを自分で作って保守する。 ポータルはどのリポジトリに置く？ A：スキルと分ける・private（推奨） 中身を隠したまま、スキルは公開できる。 B：スキルと同じリポジトリ 管理は楽だが、公開範囲が混ざる。 公開はどこまで自動にする？ A：1か月は手動（推奨） 何が公開されるかに慣れてから自動化する。 B：push したら自動デプロイ 楽だが、目で確認する機会がなくなる。 認証を掛けてから、中身を載せる Workers の URL は、何もしなければ誰でも開ける noindex も robots.txt もアクセス制限ではありません。「URL を知っている人だけ」も同じです。 手順1 空のままデプロイ workers_dev: false なので、まだどこからも開けない 手順2 Cloudflare Access を有効にする 自分のメールアドレスだけを許可する 手順3 URL を開通させる workers_dev: true にして再デプロイ 手順4 未ログインで読めないことを確認 npm run check:private がすべて OK 手順5 ここで初めて中身を公開する 脅威 対策 他人に読まれる Cloudflare Access。リポジトリは private 秘密情報の混入 公開前に API キーやトークンの形式を検査して停止 個人情報の混入 メール・電話・ローカルパスは警告。顧客名や金額は人間が確認 混入スクリプト（XSS） 本文は CSP sandbox で隔離し、通信を禁止。一覧は文字列をそのまま表示 検索エンジン X-Robots-Tag: noindex （補助） ログイン方式は？ A：メールに届く一時コード（推奨） 設定が一番少ない。 B：GitHub ログイン ログインは速いが、OAuth アプリの登録が要る。 URL はどうする？ A：workers.dev のまま（推奨） 無料ですぐ使える。 B：独自ドメイン 覚えやすいが、ドメイン代がかかる。 正本は1つのスキル。各エージェント向けは薄い入口だけ Claude Code プラグイン定義 Codex・agy 等 スキル置き場にリンク その他のツール AGENTS.md に1行 skills/artifact-studio（正本） SKILL.md：いつ・どう作るか assets：見た目のテンプレート references：部品と書き方 scripts：品質の検証 図4：Claude Code 以外での発火は未確認。昇格時に各ツールで試す。 モデルごとの「色の違い」は許します。揃えるのは、テンプレートの CSS、メタデータの形式、検証の MUST の3つです。生成元はページに記録されるので、ポータルで出来を見比べられます。 見落としやすい穴は、先に塞ぐ 落とし穴 対策 状態 誤って全公開する 初期値は到達不能。デプロイ後に自動確認 一部：Access 設定は手動 Git 履歴に秘密が残る 公開前に検査。載せたら鍵を無効化 一部：既知の形式のみ 長い HTML が途中で切れる CSS はコピー、本文は分割して書く。末尾とタグを検査 対策済み SVG の日本語がはみ出す 全角1em で見積もって検査し、目でも確認 一部：実測は未実装 スマホで表や図が崩れる カード化と枠内スクロール 対策済み 公開が面倒で使わなくなる 2コマンドにまとめる 一部 指摘が次に活きない 回答コピーで戻し、2回目は検査にする 一部：貼り付けは手動 きれいなので誤りを疑わない 出典を載せ、未確認を明記する 機械では防げない そのほかの穴（8件） 落とし穴 方針 引用した文章の指示に AI が従う 引用内の指示は無視させる。公開は人間の指示のみ HTML で Git が太る 300KB で警告。古いページは削除か R2 へ（自動化は未実装） HTML にする判断がぶれる スキルに判断表を置き、実"},{"path":null,"title":"認証基盤の移行方式を比較する","description":"段階移行を推奨。停止時間はゼロ、期間は2週間。","type":"decision","created":"2026-12-09","agent":"codex","model":"gpt","project":"auth-migration","tags":["security","infra"],"asks":2,"text":"OAuth セッション 切り戻し"},{"path":null,"title":"週次の進捗: ポータル開発 第3週","description":"検索と絞り込みが完成。残りは Access 設定のみ。","type":"brief","created":"2026-12-08","agent":"claude-code","model":"claude","project":"artifact-studio","tags":["weekly","cloudflare"],"asks":0,"text":""},{"path":null,"title":"静的サイト配信サービスの無料枠調査","description":"個人利用ならどれも無料枠に収まる。差は認証の掛けやすさ。","type":"research","created":"2026-12-05","agent":"antigravity","model":"gemini","project":"artifact-studio","tags":["cloudflare","research"],"asks":0,"text":"ホスティング 帯域 リクエスト数"},{"path":null,"title":"PR レビュー解説: 画像アップロード API","description":"マージ前に修正が必要。ファイル種別の検証が抜けている。","type":"review","created":"2026-12-02","agent":"codex","model":"gpt","project":"photo-app","tags":["security","api"],"asks":1,"text":"MIME type バリデーション サイズ上限"},{"path":null,"title":"技術設計: 通知の再送キュー","description":"指数バックオフで最大5回。失敗分は別キューに退避する。","type":"architecture","created":"2026-11-27","agent":"claude-code","model":"claude","project":"photo-app","tags":["infra","api"],"asks":1,"text":"リトライ 冪等性 デッドレター"},{"path":null,"title":"学習ノート: CSP の sandbox ディレクティブ","description":"別オリジン扱いにすることで、混入スクリプトの影響範囲を閉じ込める。","type":"study","created":"2026-11-20","agent":"opencode","model":"qwen","project":"study","tags":["security","web"],"asks":0,"text":"Content-Security-Policy XSS iframe"},{"path":null,"title":"打ち合わせメモ: 次期の優先順位","description":"決定は2件、持ち帰りは1件。","type":"brief","created":"2026-11-12","agent":"claude-code","model":"claude","project":"planning","tags":["weekly"],"asks":0,"text":""},{"path":null,"title":"ローカル LLM の実行環境比較","description":"手軽さを取るなら案A。速度が必要になったら案Bに移る。","type":"decision","created":"2026-10-30","agent":"antigravity","model":"gemini","project":"study","tags":["llm","research"],"asks":1,"text":"GPU メモリ 量子化"},{"path":null,"title":"調査: 日本語フォントのシステムスタック","description":"Web フォントなしでも、指定の順番で読みやすさは確保できる。","type":"research","created":"2026-10-14","agent":"opencode","model":"qwen","project":"artifact-studio","tags":["design-system","web"],"asks":0,"text":"Hiragino Noto Sans JP 游ゴシック"},{"path":null,"title":"技術設計: 写真の自動整理バッチ","description":"1日1回の実行で足りる。重複判定はハッシュで行う。","type":"architecture","created":"2026-09-18","agent":"codex","model":"gpt","project":"photo-app","tags":["infra"],"asks":0,"text":"cron 重複排除"},{"path":null,"title":"学習ノート: WCAG のコントラスト比","description":"本文は 4.5:1 以上。大きな文字は 3:1 でよい。","type":"study","created":"2026-08-25","agent":"claude-code","model":"claude","project":"study","tags":["design-system","web"],"asks":0,"text":"アクセシビリティ 輝度"}]}</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TYPE_LABEL = { architecture: '技術設計', research: '調査', decision: '意思決定', brief: '議事・進捗', review: 'コードレビュー', study: '学習ノート' };
+
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem('ap:' + k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('ap:' + k, JSON.stringify(v)); } catch { /* 保存できなくても閲覧は続ける */ } },
+  };
+  const read = new Set(store.get('read', []));
+  const stars = new Set(store.get('stars', []));
+  const state = { items: [], tag: '', current: null };
+
+  // 外部由来の文字列は必ず textContent で入れる（XSS 対策）
+  function el(tag, attrs = {}, ...children) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v;
+      else n.setAttribute(k, v);
+    }
+    n.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
+    return n;
+  }
+  const idOf = (it) => it.path || 'dummy:' + it.title;
+  const safePath = (p) => typeof p === 'string' && /^(?![a-z][a-z0-9+.-]*:|\/\/)[^\\]+\.html$/i.test(p) ? p : null;
+
+  async function load() {
+    const embedded = $('portal-data');
+    if (embedded) return JSON.parse(embedded.textContent).items;
+    const res = await fetch('manifest.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('manifest.json: HTTP ' + res.status);
+    const manifest = await res.json();
+    // 検索用の本文は後から読み込む（一覧の表示を先にする）
+    fetch('search.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((texts) => {
+      for (const it of manifest.items) it.text = texts[it.path] || '';
+      prepare(manifest.items);
+      if ($('q').value) render();
+    }).catch(() => {});
+    return manifest.items;
+  }
+
+  const norm = (s) => String(s || '').normalize('NFKC').toLowerCase();
+  function prepare(items) {
+    for (const it of items) {
+      it.hay = norm([it.title, it.description, it.project, it.agent, it.model, (it.tags || []).join(' '), it.text].join(' '));
+    }
+  }
+
+  function fillSelect(id, label, key, names = {}) {
+    const values = [...new Set(state.items.map((i) => i[key]).filter(Boolean))].sort();
+    $(id).replaceChildren(el('option', { value: '' }, label), ...values.map((v) => el('option', { value: v }, names[v] || v)));
+  }
+
+  function renderTags() {
+    const counts = new Map();
+    for (const it of state.items) for (const t of it.tags || []) counts.set(t, (counts.get(t) || 0) + 1);
+    const tags = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    $('tags').replaceChildren(...tags.map(([t, n]) => {
+      const b = el('button', { type: 'button', class: 'toggle', 'aria-pressed': String(state.tag === t) }, `#${t} ${n}`);
+      b.onclick = () => { state.tag = state.tag === t ? '' : t; renderTags(); render(); };
+      return b;
+    }));
+  }
+
+  function filtered() {
+    const words = norm($('q').value).split(/\s+/).filter(Boolean);
+    const type = $('f-type').value, agent = $('f-agent').value, project = $('f-project').value;
+    const days = Number($('f-since').value);
+    // 「最新のページの日付」ではなく今日を基準にする
+    const limit = days ? new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) : '';
+    const unreadOnly = $('f-unread').getAttribute('aria-pressed') === 'true';
+    const starOnly = $('f-star').getAttribute('aria-pressed') === 'true';
+    return state.items.filter((it) =>
+      (!type || it.type === type) && (!agent || it.agent === agent) && (!project || it.project === project) &&
+      (!limit || it.created >= limit) && (!state.tag || (it.tags || []).includes(state.tag)) &&
+      (!unreadOnly || !read.has(idOf(it))) && (!starOnly || stars.has(idOf(it))) &&
+      words.every((w) => it.hay.includes(w)));
+  }
+
+  function card(it) {
+    const id = idOf(it);
+    const isRead = read.has(id);
+    const open = el('button', { type: 'button', class: 'card-open' },
+      el('span', { class: 'card-title' }, isRead ? null : el('span', { class: 'unread-dot', role: 'img', 'aria-label': '未読' }), it.title),
+      it.description ? el('span', { class: 'card-desc' }, it.description) : null,
+      el('span', { class: 'meta' },
+        el('span', { class: 'chip type' }, TYPE_LABEL[it.type] || it.type || 'その他'),
+        it.asks ? el('span', { class: 'chip ask' }, `要判断 ${it.asks}`) : null,
+        it.path ? null : el('span', { class: 'chip dummy' }, 'ダミー'),
+        el('span', { class: 'chip' }, it.created || '日付なし'),
+        it.agent ? el('span', { class: 'chip' }, it.agent) : null,
+        it.project ? el('span', { class: 'chip' }, it.project) : null));
+    open.onclick = () => { location.hash = encodeURIComponent(id); };
+    const star = el('button', { type: 'button', class: 'star', 'aria-pressed': String(stars.has(id)), 'aria-label': 'スターを付ける' }, stars.has(id) ? '★' : '☆');
+    star.onclick = () => {
+      stars.has(id) ? stars.delete(id) : stars.add(id);
+      store.set('stars', [...stars]);
+      render();
+    };
+    return el('li', { class: 'card' + (isRead ? ' read' : ''), 'aria-current': String(state.current && idOf(state.current) === id) }, open, star);
+  }
+
+  function render() {
+    const items = filtered();
+    const unread = items.filter((i) => !read.has(idOf(i))).length;
+    $('count').textContent = `${items.length} / ${state.items.length} 件（未読 ${unread}）・新しい順`;
+    if (!items.length) {
+      $('list').replaceChildren(el('p', { class: 'empty' }, state.items.length ? '条件に合うページがありません。絞り込みを外してください。' : 'まだページがありません。npm run publish:artifact で追加します。'));
+      return;
+    }
+    if ($('f-group').getAttribute('aria-pressed') !== 'true') {
+      $('list').replaceChildren(el('ul', { class: 'cards' }, ...items.map(card)));
+      return;
+    }
+    const groups = new Map();
+    for (const it of items) {
+      const key = it.project || '（プロジェクトなし）';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(it);
+    }
+    $('list').replaceChildren(...[...groups].flatMap(([name, list]) => [
+      el('h2', { class: 'group' }, `${name}（${list.length}）`),
+      el('ul', { class: 'cards' }, ...list.map(card)),
+    ]));
+  }
+
+  function openFromHash() {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* 壊れた URL は無視 */ }
+    const it = state.items.find((i) => idOf(i) === id);
+    state.current = it || null;
+    $('viewer').hidden = !it;
+    $('blank').hidden = !!it;
+    const frame = $('v-frame');
+    if (!it) { frame.removeAttribute('src'); render(); return; }
+    const path = safePath(it.path);
+    $('v-title').textContent = it.title;
+    frame.hidden = !path;
+    $('v-placeholder').hidden = !!path;
+    $('v-open').hidden = !path;
+    if (path) {
+      $('v-open').href = path;
+      // src の差し替えは履歴を増やすので、iframe 内の location を置き換える
+      const fresh = frame.cloneNode(false);
+      fresh.src = path;
+      frame.replaceWith(fresh);
+    }
+    $('v-comment').value = store.get('comment:' + idOf(it), '');
+    $('v-status').textContent = 'コメントはこの端末に下書き保存されます';
+    read.add(idOf(it));
+    store.set('read', [...read]);
+    render();
+  }
+
+  $('v-close').onclick = () => { history.replaceState(null, '', location.pathname + location.search); openFromHash(); };
+  $('v-unread').onclick = () => {
+    if (!state.current) return;
+    read.delete(idOf(state.current));
+    store.set('read', [...read]);
+    $('v-close').onclick();
+  };
+  $('v-comment').oninput = () => state.current && store.set('comment:' + idOf(state.current), $('v-comment').value);
+  $('v-copy').onclick = async () => {
+    const it = state.current;
+    const note = $('v-comment').value.trim();
+    if (!it || !note) { $('v-status').textContent = 'コメントを入力してください'; return; }
+    const text = `次のアーティファクトを修正してください。\n対象: ${it.path || '(ダミー)'}（${it.title}）\n修正内容:\n${note}\n同じファイルを直して、検証を通してから報告してください。`;
+    try { await navigator.clipboard.writeText(text); $('v-status').textContent = 'コピーしました。エージェントに貼り付けてください'; }
+    catch { $('v-comment').value = text; $('v-comment').select(); $('v-status').textContent = '自動コピーできません。選択中の文章をコピーしてください'; }
+  };
+
+  $('q').oninput = render;
+  for (const id of ['f-type', 'f-agent', 'f-project', 'f-since']) $(id).onchange = render;
+  for (const id of ['f-unread', 'f-star', 'f-group']) {
+    $(id).onclick = () => { $(id).setAttribute('aria-pressed', String($(id).getAttribute('aria-pressed') !== 'true')); render(); };
+  }
+  addEventListener('hashchange', openFromHash);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.current) $('v-close').onclick(); });
+
+  load().then((items) => {
+    state.items = [...items].sort((a, b) => String(b.created).localeCompare(String(a.created)) || String(b.path).localeCompare(String(a.path)));
+    prepare(state.items);
+    fillSelect('f-type', 'すべてのカテゴリ', 'type', TYPE_LABEL);
+    fillSelect('f-agent', 'すべてのエージェント', 'agent');
+    fillSelect('f-project', 'すべてのプロジェクト', 'project');
+    renderTags();
+    openFromHash();
+  }).catch((e) => {
+    $('count').textContent = '一覧を読み込めませんでした';
+    $('list').replaceChildren(el('p', { class: 'empty' }, `${e.message} — npm run build を実行してからデプロイしてください。`));
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Artifact Portal</title>
+<meta name="artifact:type" content="portal">
+<meta name="artifact:created" content="2026-12-10">
+<meta name="artifact:agent" content="claude-code">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eef0f4; --fg:#171c26; --fg-muted:#4d5666; --border:#d9dde5; --border-strong:#8a93a3;
+  --accent:#1d58b8; --accent-soft:#e7effc; --accent-fg:#ffffff; --warn:#845000; --warn-soft:#fdf0d8; --danger:#a8201a; --danger-soft:#fce9e7;
+  --font:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0f1217; --surface:#181c24; --surface-2:#222833; --fg:#e9ecf2; --fg-muted:#aab3c2; --border:#2e3543; --border-strong:#6d788c;
+    --accent:#8ab4ff; --accent-soft:#172947; --accent-fg:#0b1220; --warn:#f0bd62; --warn-soft:#36290f; --danger:#ff9d94; --danger-soft:#3d1c1a}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 var(--font);overflow-wrap:anywhere;line-break:strict}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px calc(10px) 16px}
+.top-row{display:flex;gap:12px;align-items:center;max-width:1440px;margin:0 auto}
+h1{font-size:1.05rem;margin:0;white-space:nowrap}
+.search{flex:1;min-width:0;font-size:16px;background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:7px 16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1440px;margin:0 auto;padding:12px 16px 48px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.filters select{font-size:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;max-width:100%}
+@media (max-width:959px){.filters{flex-wrap:nowrap;overflow-x:auto;padding:2px}.filters>*{flex:none}}
+.toggle{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.tags{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px}
+.tags .toggle{white-space:nowrap;font-size:.82rem;padding:3px 11px}
+.count{color:var(--fg-muted);font-size:.82rem;margin:0 0 8px}
+.group{font-size:.8rem;color:var(--fg-muted);margin:18px 0 6px;font-weight:700}
+.cards{list-style:none;margin:0;padding:0}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+.card[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card-open{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 48px 11px 16px;border-radius:12px}
+.card-title{display:block;font-weight:700;line-height:1.5}
+.card.read .card-title{font-weight:400;color:var(--fg-muted)}
+.unread-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:7px;vertical-align:1px}
+.card-desc{display:block;color:var(--fg-muted);font-size:.86rem;margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;font-size:.72rem;align-items:center}
+.chip{border:1px solid var(--border);border-radius:999px;padding:0 8px;color:var(--fg-muted)}
+.chip.type{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
+.chip.ask{background:var(--danger-soft);border-color:transparent;color:var(--danger);font-weight:700}
+.chip.dummy{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.star{position:absolute;top:6px;right:6px;background:none;border:0;font-size:1.2rem;width:40px;height:40px;color:var(--fg-muted)}
+.star[aria-pressed="true"]{color:var(--warn)}
+.empty{padding:32px 16px;text-align:center;color:var(--fg-muted);border:1px dashed var(--border-strong);border-radius:12px}
+.viewer{position:fixed;inset:0;z-index:5;background:var(--surface);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.viewer-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)}
+.viewer-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:.9rem;margin:0}
+.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;text-decoration:none;color:var(--fg);white-space:nowrap;font-size:.85rem;min-height:36px;display:inline-flex;align-items:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.viewer iframe{flex:1;border:0;width:100%;background:var(--bg)}
+.placeholder{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--fg-muted)}
+.review{border-top:1px solid var(--border);padding:8px 12px}
+.review summary{cursor:pointer;font-weight:700;font-size:.9rem;min-height:32px}
+.review textarea{width:100%;min-height:72px;font-size:16px;background:var(--bg);border:1px solid var(--border-strong);border-radius:8px;padding:8px;margin:6px 0}
+.review .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{font-size:.8rem;color:var(--fg-muted)}
+.blank{display:none}
+@media (min-width:960px){
+  .layout{grid-template-columns:minmax(320px,420px) minmax(0,1fr)}
+  .viewer,.blank{position:sticky;top:70px;height:calc(100vh - 86px);border:1px solid var(--border);border-radius:12px;overflow:hidden;z-index:1;grid-column:2;grid-row:1}
+  .blank{display:flex;align-items:center;justify-content:center;color:var(--fg-muted);border-style:dashed}
+  .close{display:none}
+  .list-col{grid-column:1;grid-row:1;min-width:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <h1>Artifact Portal</h1>
+    <input class="search" id="q" type="search" placeholder="全文検索（スペースで AND）" aria-label="全文検索">
+  </div>
+</header>
+
+<main class="layout">
+  <div class="list-col">
+    <div class="filters">
+      <select id="f-type" aria-label="カテゴリ"></select>
+      <select id="f-agent" aria-label="生成エージェント"></select>
+      <select id="f-project" aria-label="プロジェクト"></select>
+      <select id="f-since" aria-label="期間">
+        <option value="0">全期間</option><option value="7">直近7日</option><option value="30">直近30日</option><option value="90">直近90日</option>
+      </select>
+      <button type="button" class="toggle" id="f-unread" aria-pressed="false">未読のみ</button>
+      <button type="button" class="toggle" id="f-star" aria-pressed="false">★のみ</button>
+      <button type="button" class="toggle" id="f-group" aria-pressed="false">プロジェクト別</button>
+    </div>
+    <div class="tags" id="tags" role="group" aria-label="タグ"></div>
+    <p class="count" id="count" aria-live="polite">読み込み中…</p>
+    <div id="list"></div>
+    <noscript><p class="empty">一覧の表示には JavaScript が必要です。</p></noscript>
+  </div>
+
+  <div class="blank" id="blank">左の一覧からページを選ぶと、ここで読めます</div>
+
+  <section class="viewer" id="viewer" hidden aria-label="レビュー">
+    <div class="viewer-bar">
+      <button type="button" class="btn close" id="v-close">← 一覧</button>
+      <h2 class="viewer-title" id="v-title"></h2>
+      <button type="button" class="btn" id="v-unread">未読に戻す</button>
+      <a class="btn" id="v-open" target="_blank" rel="noopener">全画面</a>
+    </div>
+    <iframe id="v-frame" title="アーティファクト本文" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="clipboard-write *"></iframe>
+    <div class="placeholder" id="v-placeholder" hidden>これはダミーカードです。<br>本文はありません。</div>
+    <details class="review">
+      <summary>レビューコメントを書く</summary>
+      <textarea id="v-comment" aria-label="レビューコメント" placeholder="例: 2章の表に費用の列を足して"></textarea>
+      <div class="actions">
+        <button type="button" class="btn primary" id="v-copy">エージェント向けにコピー</button>
+        <span class="status" id="v-status">コメントはこの端末に下書き保存されます</span>
+      </div>
+    </details>
+  </section>
+</main>
+
+<!--EMBEDDED_DATA-->
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TYPE_LABEL = { architecture: '技術設計', research: '調査', decision: '意思決定', brief: '議事・進捗', review: 'コードレビュー', study: '学習ノート' };
+
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem('ap:' + k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('ap:' + k, JSON.stringify(v)); } catch { /* 保存できなくても閲覧は続ける */ } },
+  };
+  const read = new Set(store.get('read', []));
+  const stars = new Set(store.get('stars', []));
+  const state = { items: [], tag: '', current: null };
+
+  // 外部由来の文字列は必ず textContent で入れる（XSS 対策）
+  function el(tag, attrs = {}, ...children) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v;
+      else n.setAttribute(k, v);
+    }
+    n.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
+    return n;
+  }
+  const idOf = (it) => it.path || 'dummy:' + it.title;
+  const safePath = (p) => typeof p === 'string' && /^(?![a-z][a-z0-9+.-]*:|\/\/)[^\\]+\.html$/i.test(p) ? p : null;
+
+  async function load() {
+    const embedded = $('portal-data');
+    if (embedded) return JSON.parse(embedded.textContent).items;
+    const res = await fetch('manifest.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('manifest.json: HTTP ' + res.status);
+    const manifest = await res.json();
+    // 検索用の本文は後から読み込む（一覧の表示を先にする）
+    fetch('search.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).then((texts) => {
+      for (const it of manifest.items) it.text = texts[it.path] || '';
+      prepare(manifest.items);
+      if ($('q').value) render();
+    }).catch(() => {});
+    return manifest.items;
+  }
+
+  const norm = (s) => String(s || '').normalize('NFKC').toLowerCase();
+  function prepare(items) {
+    for (const it of items) {
+      it.hay = norm([it.title, it.description, it.project, it.agent, it.model, (it.tags || []).join(' '), it.text].join(' '));
+    }
+  }
+
+  function fillSelect(id, label, key, names = {}) {
+    const values = [...new Set(state.items.map((i) => i[key]).filter(Boolean))].sort();
+    $(id).replaceChildren(el('option', { value: '' }, label), ...values.map((v) => el('option', { value: v }, names[v] || v)));
+  }
+
+  function renderTags() {
+    const counts = new Map();
+    for (const it of state.items) for (const t of it.tags || []) counts.set(t, (counts.get(t) || 0) + 1);
+    const tags = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    $('tags').replaceChildren(...tags.map(([t, n]) => {
+      const b = el('button', { type: 'button', class: 'toggle', 'aria-pressed': String(state.tag === t) }, `#${t} ${n}`);
+      b.onclick = () => { state.tag = state.tag === t ? '' : t; renderTags(); render(); };
+      return b;
+    }));
+  }
+
+  function filtered() {
+    const words = norm($('q').value).split(/\s+/).filter(Boolean);
+    const type = $('f-type').value, agent = $('f-agent').value, project = $('f-project').value;
+    const days = Number($('f-since').value);
+    // 「最新のページの日付」ではなく今日を基準にする
+    const limit = days ? new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) : '';
+    const unreadOnly = $('f-unread').getAttribute('aria-pressed') === 'true';
+    const starOnly = $('f-star').getAttribute('aria-pressed') === 'true';
+    return state.items.filter((it) =>
+      (!type || it.type === type) && (!agent || it.agent === agent) && (!project || it.project === project) &&
+      (!limit || it.created >= limit) && (!state.tag || (it.tags || []).includes(state.tag)) &&
+      (!unreadOnly || !read.has(idOf(it))) && (!starOnly || stars.has(idOf(it))) &&
+      words.every((w) => it.hay.includes(w)));
+  }
+
+  function card(it) {
+    const id = idOf(it);
+    const isRead = read.has(id);
+    const open = el('button', { type: 'button', class: 'card-open' },
+      el('span', { class: 'card-title' }, isRead ? null : el('span', { class: 'unread-dot', role: 'img', 'aria-label': '未読' }), it.title),
+      it.description ? el('span', { class: 'card-desc' }, it.description) : null,
+      el('span', { class: 'meta' },
+        el('span', { class: 'chip type' }, TYPE_LABEL[it.type] || it.type || 'その他'),
+        it.asks ? el('span', { class: 'chip ask' }, `要判断 ${it.asks}`) : null,
+        it.path ? null : el('span', { class: 'chip dummy' }, 'ダミー'),
+        el('span', { class: 'chip' }, it.created || '日付なし'),
+        it.agent ? el('span', { class: 'chip' }, it.agent) : null,
+        it.project ? el('span', { class: 'chip' }, it.project) : null));
+    open.onclick = () => { location.hash = encodeURIComponent(id); };
+    const star = el('button', { type: 'button', class: 'star', 'aria-pressed': String(stars.has(id)), 'aria-label': 'スターを付ける' }, stars.has(id) ? '★' : '☆');
+    star.onclick = () => {
+      stars.has(id) ? stars.delete(id) : stars.add(id);
+      store.set('stars', [...stars]);
+      render();
+    };
+    return el('li', { class: 'card' + (isRead ? ' read' : ''), 'aria-current': String(state.current && idOf(state.current) === id) }, open, star);
+  }
+
+  function render() {
+    const items = filtered();
+    const unread = items.filter((i) => !read.has(idOf(i))).length;
+    $('count').textContent = `${items.length} / ${state.items.length} 件（未読 ${unread}）・新しい順`;
+    if (!items.length) {
+      $('list').replaceChildren(el('p', { class: 'empty' }, state.items.length ? '条件に合うページがありません。絞り込みを外してください。' : 'まだページがありません。npm run publish:artifact で追加します。'));
+      return;
+    }
+    if ($('f-group').getAttribute('aria-pressed') !== 'true') {
+      $('list').replaceChildren(el('ul', { class: 'cards' }, ...items.map(card)));
+      return;
+    }
+    const groups = new Map();
+    for (const it of items) {
+      const key = it.project || '（プロジェクトなし）';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(it);
+    }
+    $('list').replaceChildren(...[...groups].flatMap(([name, list]) => [
+      el('h2', { class: 'group' }, `${name}（${list.length}）`),
+      el('ul', { class: 'cards' }, ...list.map(card)),
+    ]));
+  }
+
+  function openFromHash() {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* 壊れた URL は無視 */ }
+    const it = state.items.find((i) => idOf(i) === id);
+    state.current = it || null;
+    $('viewer').hidden = !it;
+    $('blank').hidden = !!it;
+    const frame = $('v-frame');
+    if (!it) { frame.removeAttribute('src'); render(); return; }
+    const path = safePath(it.path);
+    $('v-title').textContent = it.title;
+    frame.hidden = !path;
+    $('v-placeholder').hidden = !!path;
+    $('v-open').hidden = !path;
+    if (path) {
+      $('v-open').href = path;
+      // src の差し替えは履歴を増やすので、iframe 内の location を置き換える
+      const fresh = frame.cloneNode(false);
+      fresh.src = path;
+      frame.replaceWith(fresh);
+    }
+    $('v-comment').value = store.get('comment:' + idOf(it), '');
+    $('v-status').textContent = 'コメントはこの端末に下書き保存されます';
+    read.add(idOf(it));
+    store.set('read', [...read]);
+    render();
+  }
+
+  $('v-close').onclick = () => { history.replaceState(null, '', location.pathname + location.search); openFromHash(); };
+  $('v-unread').onclick = () => {
+    if (!state.current) return;
+    read.delete(idOf(state.current));
+    store.set('read', [...read]);
+    $('v-close').onclick();
+  };
+  $('v-comment').oninput = () => state.current && store.set('comment:' + idOf(state.current), $('v-comment').value);
+  $('v-copy').onclick = async () => {
+    const it = state.current;
+    const note = $('v-comment').value.trim();
+    if (!it || !note) { $('v-status').textContent = 'コメントを入力してください'; return; }
+    const text = `次のアーティファクトを修正してください。\n対象: ${it.path || '(ダミー)'}（${it.title}）\n修正内容:\n${note}\n同じファイルを直して、検証を通してから報告してください。`;
+    try { await navigator.clipboard.writeText(text); $('v-status').textContent = 'コピーしました。エージェントに貼り付けてください'; }
+    catch { $('v-comment').value = text; $('v-comment').select(); $('v-status').textContent = '自動コピーできません。選択中の文章をコピーしてください'; }
+  };
+
+  $('q').oninput = render;
+  for (const id of ['f-type', 'f-agent', 'f-project', 'f-since']) $(id).onchange = render;
+  for (const id of ['f-unread', 'f-star', 'f-group']) {
+    $(id).onclick = () => { $(id).setAttribute('aria-pressed', String($(id).getAttribute('aria-pressed') !== 'true')); render(); };
+  }
+  addEventListener('hashchange', openFromHash);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.current) $('v-close').onclick(); });
+
+  load().then((items) => {
+    state.items = [...items].sort((a, b) => String(b.created).localeCompare(String(a.created)) || String(b.path).localeCompare(String(a.path)));
+    prepare(state.items);
+    fillSelect('f-type', 'すべてのカテゴリ', 'type', TYPE_LABEL);
+    fillSelect('f-agent', 'すべてのエージェント', 'agent');
+    fillSelect('f-project', 'すべてのプロジェクト', 'project');
+    renderTags();
+    openFromHash();
+  }).catch((e) => {
+    $('count').textContent = '一覧を読み込めませんでした';
+    $('list').replaceChildren(el('p', { class: 'empty' }, `${e.message} — npm run build を実行してからデプロイしてください。`));
+  });
+})();
+</script>
+</body>
+</html>
