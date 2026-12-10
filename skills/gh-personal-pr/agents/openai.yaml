@@ -1,0 +1,4 @@
+interface:
+  display_name: "個人PRフロー"
+  short_description: "変更をIssue・PRへ整理し、CI成功まで確認する"
+  default_prompt: "Use $gh-personal-pr to publish my current local changes as a policy-compliant PR and verify CI."

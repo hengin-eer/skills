@@ -1,0 +1,4 @@
+interface:
+  display_name: "Japanese Report Writing"
+  short_description: "日本語の実験レポート作成と校閲レビューを支援します"
+  default_prompt: "Use $japanese-report-writing to draft, revise, or review a Japanese academic report."

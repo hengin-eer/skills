@@ -1,0 +1,22 @@
+{
+  "name": "hengin-eer-skills",
+  "owner": {
+    "name": "hengin-eer"
+  },
+  "plugins": [
+    {
+      "name": "personal-skills",
+      "source": "./",
+      "description": "GitHub PR workflows and Japanese academic report writing."
+    },
+    {
+      "name": "nutmeg-notion-connect",
+      "source": {
+        "source": "github",
+        "repo": "hengin-eer/nutmeg-notion-connect"
+      },
+      "description": "Read the NUTMEG Notion workspace with the separately installed nn CLI."
+    }
+  ],
+  "description": "Agent Skills for GitHub workflows, Japanese reports, and Notion reading."
+}
