@@ -101,18 +101,35 @@ CSS はすべて `assets/base-template.html` に入っている。HTML をコピ
 </fieldset>
 ```
 
-ページ末尾に回収ボタンを1つ置く（テンプレートの `<script>` が処理する）。
+ページ末尾に回収ボタンを1つ置く（テンプレートの `<script>` が **`localStorage` への自動保存・ページ遷移後の復元・コピー・リセット** を処理する。CSP `sandbox` 内では安全にスキップする）。長文コメントを想定する場合は `input[type=text]` の代わりに `<textarea>` を使ってよい。
 
 ```html
 <div class="answers">
   <p>選んでボタンを押すと、エージェントに貼り付ける文章ができます。<b>未回答は推奨案で進めます。</b></p>
-  <button type="button" data-copy-answers>回答をコピー</button>
+  <div class="answers-actions">
+    <button type="button" data-copy-answers>回答をコピー</button>
+    <button type="button" class="secondary" data-reset-answers>入力をクリア</button>
+    <span class="save-state" data-save-state aria-live="polite"></span>
+  </div>
   <textarea readonly hidden aria-label="回答テキスト"></textarea>
 </div>
 ```
 
 - **使う**: 読者の返事で次の作業が変わるとき。選択肢は 2 個（迷っても 3 個）で、推奨を明記する。
 - **アンチパターン**: 推奨がない。エージェントが決められることを聞く。`name` が重複して別の質問と連動する。
+
+### アイコン（Tabler Icons スプライト）の効果的な使い分け
+
+アイコンは**認知負荷を下げる視覚ショートカット**として使う。NN/G のアイコン指針に基づき、装飾目的の乱用（全見出しの先頭に並べる等）は逆効果なので避ける。
+
+| 使いどころ | 推奨度 | 理由と書き方 |
+| --- | --- | --- |
+| **SVG 図解内のノード識別** | ◎ 最推奨 | 人・エージェント・CI・認証・外部サービスなど役割差を文字を増やさず伝達できる。`<use href="#ti-cpu" x="28" y="34" width="18" height="18" class="d-icon"/>` |
+| **Callout / ステータス / アクション** | ○ 推奨 | 色＋テキストラベル＋アイコンの 3 点セット（アイコン単体禁止）。 |
+| **ランドマーク見出し（1 ページ 2〜3 箇所まで）** | △ 限定使用 | 全 `h2` には付けない。使う場合は `<h2 class="h-with-icon"><span class="h-icon"><svg class="icon" aria-hidden="true"><use href="#ti-chart-bar"/></svg></span><span>見出し文</span></h2>` のように**背景・枠・余白付きバッジ**にしてテキストと分離する。 |
+| **全見出し・通常箇条書きの先頭** | × 禁止 | 視覚ノイズになり走査速度が落ちる（`validate_artifact.mjs` が `INFO Y01` を出す）。 |
+
+同梱 `<symbol>` 一覧（外部 CDN 禁止）: `ti-info-circle`, `ti-alert-triangle`, `ti-alert-circle`, `ti-circle-check`, `ti-help-circle`, `ti-bulb`, `ti-bolt`, `ti-lock`, `ti-world`, `ti-git-pull-request`, `ti-code`, `ti-chart-bar`, `ti-clock`, `ti-sparkles`, `ti-copy`, `ti-trash`, `ti-user`, `ti-cpu`, `ti-cloud`, `ti-file-code`。
 
 ## 6. インライン SVG 図解
 

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // artifact-studio: 単一ファイル HTML アーティファクトの品質検証（依存パッケージなし / Node 20+）
 //
-//   node validate_artifact.mjs <file.html>... [--publish] [--strict] [--template] [--json]
+//   node validate_artifact.mjs <file.html>... [--publish] [--strict] [--template] [--json] [--markdown]
 //
 //   --publish   公開前チェックを追加（秘密情報 = ERROR、公開メタデータ必須）
 //   --strict    WARN も失敗扱いにする
 //   --template  {{PLACEHOLDER}} の残りを許可する（テンプレート自体の検証用）
 //   --json      結果を JSON で出力する
+//   --markdown  GitHub PR / Commit コメント向け Markdown 表＋折りたたみを出力する
 //
 // 終了コード: 0 = 合格 / 1 = 不合格 / 2 = 使い方の誤り
 // ルール ID は references/strictness-rules.md と対応している。
@@ -479,8 +480,9 @@ export function validate(html, { publish = false, template = false, bytes = Buff
   // M06 / M07
   const svgs = find('svg').filter((s) => !hasAncestor(s, 'svg'));
   svgs.forEach((s, k) => {
-    // 大きさ指定だけの装飾アイコンは対象外
-    if (s.attrs['aria-hidden'] === 'true' && !s.attrs.viewbox && !all.some((n) => n.name === 'text' && n.parent === s)) return;
+    // 大きさ指定・アイコン・スプライト用の装飾 SVG は図解検査の対象外
+    const hasText = all.some((n) => n.name === 'text' && (n.parent === s || hasAncestor(n, 'svg')));
+    if (s.attrs['aria-hidden'] === 'true' && (!hasText || 'hidden' in s.attrs || /\bicon\b/.test(s.attrs.class ?? ''))) return;
     checkSvg(s, `SVG #${k + 1}`, report);
   });
 
@@ -551,7 +553,84 @@ export function validate(html, { publish = false, template = false, bytes = Buff
     if (hits.length) report('WARN', 'S08', `${name}らしき文字列が ${hits.length} 件あります。公開してよいか確認してください`);
   }
 
+  // MAY (INFO): 認知負荷・アイコン設計・操作性の機械ヒント（終了コードには影響しない）
+  if (!isPortal && !template) {
+    const headingsWithIcon = all.filter((n) => (n.name === 'h2' || n.name === 'h3') && all.some((c) => c.name === 'svg' && hasAncestor(c, n.name) && c.parent && (c.parent === n || c.parent.parent === n)));
+    const h2Count = find('h2').length;
+    if (headingsWithIcon.length >= 4 || (h2Count >= 3 && headingsWithIcon.length > Math.ceil(h2Count / 2))) {
+      report('INFO', 'Y01', `見出しへのアイコン付与が ${headingsWithIcon.length} 箇所あります（乱用は認知負荷を上げるため、重要な 2〜3 箇所に絞るか SVG 図解内で活用）`, headingsWithIcon[0]);
+    }
+    for (const h of headingsWithIcon) {
+      const hasBadgeWrap = h.children.some((c) => /\bh-icon\b/.test(c.attrs?.class ?? ''));
+      if (!hasBadgeWrap) {
+        report('INFO', 'Y01', '見出しにアイコンを置く場合は <span class="h-icon"> で囲み、テキストとの余白と背景/枠線を付けてください', h);
+        break;
+      }
+    }
+    const diagramSvgs = svgs.filter((s) => s.attrs['aria-hidden'] !== 'true' && !('hidden' in s.attrs));
+    for (const ds of diagramSvgs) {
+      const rects = all.filter((n) => n.name === 'rect' && hasAncestor(n, 'svg') && n.parent === ds).length;
+      const uses = all.filter((n) => n.name === 'use' && hasAncestor(n, 'svg') && n.parent === ds).length;
+      if (rects >= 4 && uses === 0) {
+        report('INFO', 'Y02', '要素が 4 つ以上の SVG 図解があります。Tabler アイコン（<use href="#ti-..."/>）をノードに添えると役割識別が速くなります', ds);
+        break;
+      }
+    }
+    const body = find('body')[0];
+    const chars = body ? [...plain(body)].length : 0;
+    const sections = all.filter((n) => n.name === 'section' && n.parent?.name === 'main').length;
+    const hasToc = all.some((n) => /\btoc\b/.test(n.attrs?.class ?? ''));
+    if (chars > 1800 && sections >= 4 && !hasToc) {
+      report('INFO', 'Y03', `本文が約 ${chars} 字・${sections} セクションあるため、冒頭に目次（<nav class="toc">）を置くと移動しやすくなります`);
+    }
+    const asks = all.filter((n) => /\bask\b/.test(n.attrs?.class ?? '') && 'data-ask' in n.attrs);
+    if (asks.length > 0 && !/localStorage/.test(js)) {
+      report('INFO', 'Y04', '要判断カード（.ask）がありますが localStorage 自動保存が見当たりません（ページ遷移で入力が消えます）');
+    }
+  }
+
   return issues;
+}
+
+function formatMarkdown(results) {
+  const totalErr = results.reduce((s, r) => s + r.errors, 0);
+  const totalWarn = results.reduce((s, r) => s + r.warnings, 0);
+  const totalInfo = results.reduce((s, r) => s + r.infos, 0);
+  const overall = totalErr === 0 ? '✅ PASS' : '❌ FAIL';
+  const lines = [
+    '<!-- artifact-studio-quality-report -->',
+    `### Artifact Studio Quality Report (${overall})`,
+    '',
+    `検査対象: **${results.length} ファイル** / MUST (ERROR): **${totalErr}** / SHOULD (WARN): **${totalWarn}** / MAY (INFO): **${totalInfo}**`,
+    '',
+    '| File | Status | MUST | SHOULD | MAY | Size |',
+    '| --- | :---: | :---: | :---: | :---: | ---: |',
+  ];
+  for (const r of results) {
+    const badge = r.ok ? '✅ PASS' : '❌ FAIL';
+    const kb = typeof r.bytes === 'number' ? `${(r.bytes / 1024).toFixed(1)} KB` : '—';
+    lines.push(`| \`${r.file}\` | ${badge} | ${r.errors} | ${r.warnings} | ${r.infos} | ${kb} |`);
+  }
+  const withIssues = results.filter((r) => r.issues.length > 0);
+  if (withIssues.length > 0) {
+    lines.push('');
+    for (const r of withIssues) {
+      lines.push(`<details>`);
+      lines.push(`<summary><code>${r.file}</code> — MUST ${r.errors} / SHOULD ${r.warnings} / MAY ${r.infos}</summary>`);
+      lines.push('');
+      for (const i of r.issues) {
+        const icon = i.level === 'ERROR' ? '🔴' : i.level === 'WARN' ? '🟡' : '💡';
+        const loc = i.line ? ` (L${i.line})` : '';
+        lines.push(`- ${icon} **${i.level}** \`${i.rule}\`${loc}: ${i.message}`);
+      }
+      lines.push('');
+      lines.push('</details>');
+    }
+  } else {
+    lines.push('', 'すべてのファイルで MUST / SHOULD / MAY の指摘はありません。');
+  }
+  lines.push('', '_Deterministic zero-token check by `validate_artifact.mjs`_');
+  return lines.join('\n');
 }
 
 /* ------------------------------------------------------------------ CLI */
@@ -559,33 +638,37 @@ export function validate(html, { publish = false, template = false, bytes = Buff
 function main(argv) {
   const flags = new Set(argv.filter((a) => a.startsWith('--')));
   const files = argv.filter((a) => !a.startsWith('--'));
-  const known = ['--publish', '--strict', '--template', '--json', '--help'];
+  const known = ['--publish', '--strict', '--template', '--json', '--markdown', '--help'];
   const unknown = [...flags].filter((f) => !known.includes(f));
   if (!files.length || unknown.length || flags.has('--help')) {
-    console.error(`${unknown.length ? `不明なオプション: ${unknown.join(' ')}\n` : ''}使い方: node validate_artifact.mjs <file.html>... [--publish] [--strict] [--template] [--json]`);
+    console.error(`${unknown.length ? `不明なオプション: ${unknown.join(' ')}\n` : ''}使い方: node validate_artifact.mjs <file.html>... [--publish] [--strict] [--template] [--json] [--markdown]`);
     return 2;
   }
   let failed = false;
   const results = files.map((file) => {
     let issues;
+    let bytes = null;
     try {
+      bytes = statSync(file).size;
       issues = validate(readFileSync(file, 'utf8'), {
-        publish: flags.has('--publish'), template: flags.has('--template'), bytes: statSync(file).size,
+        publish: flags.has('--publish'), template: flags.has('--template'), bytes,
       });
     } catch (e) {
       issues = [{ level: 'ERROR', rule: 'IO', message: e.message }];
     }
     const errors = issues.filter((i) => i.level === 'ERROR').length;
-    const warnings = issues.length - errors;
+    const warnings = issues.filter((i) => i.level === 'WARN').length;
+    const infos = issues.filter((i) => i.level === 'INFO').length;
     const ok = errors === 0 && !(flags.has('--strict') && warnings);
     if (!ok) failed = true;
-    return { file, ok, errors, warnings, issues };
+    return { file, ok, bytes, errors, warnings, infos, issues };
   });
 
   if (flags.has('--json')) console.log(JSON.stringify(results, null, 2));
+  else if (flags.has('--markdown')) console.log(formatMarkdown(results));
   else {
     for (const r of results) {
-      console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.file}  (errors: ${r.errors}, warnings: ${r.warnings})`);
+      console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.file}  (errors: ${r.errors}, warnings: ${r.warnings}, infos: ${r.infos})`);
       for (const i of r.issues) console.log(`  ${i.level.padEnd(5)} ${i.rule}${i.line ? ` L${i.line}` : ''}  ${i.message}`);
     }
   }

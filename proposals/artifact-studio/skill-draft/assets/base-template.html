@@ -129,7 +129,7 @@ tr.pick>*{background:var(--accent-soft)}
 /* ---------- 6. callout ---------- */
 .callout{--tone:var(--info);--tone-soft:var(--info-soft);background:var(--tone-soft);border-left:5px solid var(--tone);border-radius:0 var(--radius) var(--radius) 0;padding:var(--s3) var(--s4);margin:0 0 var(--s4)}
 .callout>:last-child{margin-bottom:0}
-.callout-title{font-weight:700;color:var(--tone);margin-bottom:var(--s1)}
+.callout-title{display:flex;align-items:center;gap:.45rem;font-weight:700;color:var(--tone);margin-bottom:var(--s1)}
 .callout.decision{--tone:var(--decision);--tone-soft:var(--decision-soft)}
 .callout.warn{--tone:var(--warn);--tone-soft:var(--warn-soft)}
 .callout.danger{--tone:var(--danger);--tone-soft:var(--danger-soft)}
@@ -141,10 +141,22 @@ tr.pick>*{background:var(--accent-soft)}
 .ask legend::before{content:"要判断";font-size:.72rem;background:var(--danger-soft);color:var(--danger);border-radius:4px;padding:.15em .5em;margin-right:var(--s2)}
 .ask label{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s2) 0;cursor:pointer}
 .ask input[type=radio]{margin-top:.5em;accent-color:var(--accent);flex:none}
-.ask input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);border-radius:6px;padding:var(--s2) var(--s3);margin-top:var(--s2)}
+.ask input[type=text],.ask textarea{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);border-radius:6px;padding:var(--s2) var(--s3);margin-top:var(--s2)}
+.ask textarea{min-height:4.5rem;resize:vertical}
 .answers{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--s4)}
+.answers-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
 .answers button{font:inherit;font-weight:700;background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:var(--s2) var(--s5);cursor:pointer;min-height:44px}
+.answers button.secondary{background:var(--surface-2);color:var(--fg);border:1px solid var(--border-strong);font-weight:600;padding:var(--s2) var(--s4)}
+.save-state{font-size:.82rem;color:var(--fg-muted)}
 .answers textarea{width:100%;min-height:7rem;margin-top:var(--s3);font:13px/1.6 var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);border-radius:6px;padding:var(--s3)}
+.icon{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;display:inline-block}
+.h-with-icon{display:flex;align-items:center;gap:.65rem}
+.h-icon{display:inline-flex;align-items:center;justify-content:center;width:1.95rem;height:1.95rem;border-radius:8px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,var(--border));color:var(--accent);flex:none}
+.h-icon .icon{width:1.05rem;height:1.05rem;vertical-align:0}
+.d-icon{color:var(--accent)}
+.d-icon-muted{color:var(--fg-muted)}
+.d-icon-ok{color:var(--ok)}
+.d-icon-warn{color:var(--warn)}
 
 /* ---------- 8. diagram ---------- */
 figure{margin:0 0 var(--s5)}
@@ -214,6 +226,29 @@ details>:last-child{margin-bottom:var(--s3)}
 </style>
 </head>
 <body>
+<!-- Tabler Icons (MIT) 厳選スプライト: <svg class="icon" aria-hidden="true"><use href="#ti-info-circle"/></svg> -->
+<svg aria-hidden="true" hidden style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="ti-info-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></symbol>
+  <symbol id="ti-alert-triangle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></symbol>
+  <symbol id="ti-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="ti-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/></symbol>
+  <symbol id="ti-help-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></symbol>
+  <symbol id="ti-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/><path d="M9.7 17l4.6 0"/></symbol>
+  <symbol id="ti-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11"/></symbol>
+  <symbol id="ti-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></symbol>
+  <symbol id="ti-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></symbol>
+  <symbol id="ti-git-pull-request" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M18 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 8l0 8"/><path d="M11 6h5a2 2 0 0 1 2 2v8"/><path d="M14 9l-3 -3l3 -3"/></symbol>
+  <symbol id="ti-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4l4 4"/><path d="M17 8l4 4l-4 4"/><path d="M14 4l-4 16"/></symbol>
+  <symbol id="ti-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M9 8m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M15 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M4 20l14 0"/></symbol>
+  <symbol id="ti-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></symbol>
+  <symbol id="ti-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"/></symbol>
+  <symbol id="ti-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></symbol>
+  <symbol id="ti-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></symbol>
+  <symbol id="ti-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></symbol>
+  <symbol id="ti-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z"/><path d="M9 9h6v6h-6z"/><path d="M3 10h2"/><path d="M3 14h2"/><path d="M10 3v2"/><path d="M14 3v2"/><path d="M21 10h-2"/><path d="M21 14h-2"/><path d="M14 21v-2"/><path d="M10 21v-2"/></symbol>
+  <symbol id="ti-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878"/></symbol>
+  <symbol id="ti-file-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M10 13l-1 2l1 2"/><path d="M14 13l1 2l-1 2"/></symbol>
+</svg>
 <a class="skip" href="#main">本文へ移動</a>
 <main id="main" class="page">
 
@@ -255,21 +290,86 @@ details>:last-child{margin-bottom:var(--s3)}
 <script>
 /* 進行的拡張のみ。JS が無効でも本文はすべて読める。 */
 addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => d.open = true));
-document.querySelectorAll('[data-copy-answers]').forEach(btn => btn.addEventListener('click', async () => {
-  const lines = [...document.querySelectorAll('.ask[data-ask]')].flatMap(f => {
-    const picked = f.querySelector('input[type=radio]:checked');
-    const note = (f.querySelector('input[type=text]')?.value || '').trim();
-    if (!picked && !note) return [];
-    return [`${f.dataset.ask} ${f.dataset.title || ''} → ${picked ? picked.value : '（選択なし）'}${note ? ' / ' + note : ''}`];
+(() => {
+  const idMeta = document.querySelector('meta[name="artifact:id"]')?.content;
+  const KEY = 'artifact-studio:v1:' + (idMeta || (location.pathname + ':' + document.title));
+  const statusEl = document.querySelector('[data-save-state]');
+  const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
+  const readStore = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return null; } };
+  const writeStore = (data) => { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; } };
+
+  const collect = () => {
+    const asks = {};
+    document.querySelectorAll('.ask[data-ask]').forEach(f => {
+      const k = f.dataset.ask;
+      const picked = f.querySelector('input[type=radio]:checked')?.value ?? '';
+      const note = f.querySelector('input[type=text], textarea')?.value ?? '';
+      if (picked || note) asks[k] = { picked, note };
+    });
+    const checks = {};
+    document.querySelectorAll('input[type=checkbox][data-check]').forEach(c => { checks[c.dataset.check] = c.checked; });
+    return { asks, checks };
+  };
+
+  const restore = () => {
+    const saved = readStore();
+    if (!saved) return;
+    let restored = 0;
+    document.querySelectorAll('.ask[data-ask]').forEach(f => {
+      const s = saved.asks?.[f.dataset.ask];
+      if (!s) return;
+      if (s.picked) {
+        const r = [...f.querySelectorAll('input[type=radio]')].find(x => x.value === s.picked);
+        if (r) { r.checked = true; restored++; }
+      }
+      const noteEl = f.querySelector('input[type=text], textarea');
+      if (noteEl && s.note) { noteEl.value = s.note; restored++; }
+    });
+    document.querySelectorAll('input[type=checkbox][data-check]').forEach(c => {
+      if (typeof saved.checks?.[c.dataset.check] === 'boolean') { c.checked = saved.checks[c.dataset.check]; restored++; }
+    });
+    if (restored) setStatus('前回の入力を復元しました（自動保存ON）');
+    else setStatus('入力内容はブラウザに自動保存されます');
+  };
+
+  const save = () => {
+    if (writeStore(collect())) setStatus('保存しました（ページを離れても残ります）');
+  };
+
+  restore();
+  document.addEventListener('change', (e) => {
+    if (e.target.closest('.ask[data-ask]') || e.target.matches('input[type=checkbox][data-check]')) save();
   });
-  const text = `「${document.title}」への回答\n` + (lines.length ? lines.join('\n') + '\n未回答の項目は推奨案で進めてください。' : 'すべて推奨案で進めてください。');
-  const out = btn.parentElement.querySelector('textarea');
-  out.hidden = false; out.value = text; out.select();
-  let copied = false;
-  try { await navigator.clipboard.writeText(text); copied = true; }
-  catch { copied = document.execCommand('copy'); /* sandbox 内では Clipboard API が使えない */ }
-  btn.textContent = copied ? 'コピーしました' : '下の文章を選択してコピーしてください';
-}));
+  document.addEventListener('input', (e) => {
+    if (e.target.closest('.ask[data-ask]')) save();
+  });
+
+  document.querySelectorAll('[data-reset-answers]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.ask[data-ask] input[type=radio]').forEach(r => r.checked = false);
+    document.querySelectorAll('.ask[data-ask] input[type=text], .ask[data-ask] textarea').forEach(t => t.value = '');
+    document.querySelectorAll('input[type=checkbox][data-check]').forEach(c => c.checked = false);
+    try { localStorage.removeItem(KEY); } catch {}
+    const out = btn.closest('.answers')?.querySelector('textarea');
+    if (out) { out.value = ''; out.hidden = true; }
+    setStatus('入力をクリアしました');
+  }));
+
+  document.querySelectorAll('[data-copy-answers]').forEach(btn => btn.addEventListener('click', async () => {
+    const lines = [...document.querySelectorAll('.ask[data-ask]')].flatMap(f => {
+      const picked = f.querySelector('input[type=radio]:checked');
+      const note = (f.querySelector('input[type=text], textarea')?.value || '').trim();
+      if (!picked && !note) return [];
+      return [`${f.dataset.ask} ${f.dataset.title || ''} → ${picked ? picked.value : '（選択なし）'}${note ? ' / ' + note : ''}`];
+    });
+    const text = `「${document.title}」への回答\n` + (lines.length ? lines.join('\n') + '\n未回答の項目は推奨案で進めてください。' : 'すべて推奨案で進めてください。');
+    const out = btn.closest('.answers')?.querySelector('textarea');
+    if (out) { out.hidden = false; out.value = text; out.select(); }
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; }
+    catch { copied = document.execCommand('copy'); /* sandbox 内では Clipboard API が使えない */ }
+    btn.textContent = copied ? 'コピーしました' : '下の文章を選択してコピーしてください';
+  }));
+})();
 </script>
 </body>
 </html>

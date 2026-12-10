@@ -141,9 +141,13 @@ tr.pick>*{background:var(--accent-soft)}
 .ask legend::before{content:"要判断";font-size:.72rem;background:var(--danger-soft);color:var(--danger);border-radius:4px;padding:.15em .5em;margin-right:var(--s2)}
 .ask label{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s2) 0;cursor:pointer}
 .ask input[type=radio]{margin-top:.5em;accent-color:var(--accent);flex:none}
-.ask input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);border-radius:6px;padding:var(--s2) var(--s3);margin-top:var(--s2)}
+.ask input[type=text],.ask textarea{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);border-radius:6px;padding:var(--s2) var(--s3);margin-top:var(--s2)}
+.ask textarea{min-height:4.5rem;resize:vertical}
 .answers{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--s4)}
+.answers-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
 .answers button{font:inherit;font-weight:700;background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:var(--s2) var(--s5);cursor:pointer;min-height:44px}
+.answers button.secondary{background:var(--surface-2);color:var(--fg);border:1px solid var(--border-strong);font-weight:600;padding:var(--s2) var(--s4)}
+.save-state{font-size:.82rem;color:var(--fg-muted)}
 .answers textarea{width:100%;min-height:7rem;margin-top:var(--s3);font:13px/1.6 var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--border-strong);border-radius:6px;padding:var(--s3)}
 
 /* ---------- 8. diagram ---------- */
@@ -751,7 +755,11 @@ details>:last-child{margin-bottom:var(--s3)}
   </ol>
   <div class="answers">
     <p><b>判断をまとめて返す：</b>上の赤枠で選んでからボタンを押すと、エージェントに貼る文章ができます。未回答は推奨案で進めます。</p>
-    <button type="button" data-copy-answers>回答をコピー</button>
+    <div class="answers-actions">
+      <button type="button" data-copy-answers>回答をコピー</button>
+      <button type="button" class="secondary" data-reset-answers>入力をクリア</button>
+      <span class="save-state" data-save-state aria-live="polite"></span>
+    </div>
     <textarea readonly hidden aria-label="回答テキスト"></textarea>
   </div>
   <p class="small muted">未確認のこと：Cloudflare への実デプロイと Access の設定、Claude Code 以外でのスキル発火、実機の iPhone Safari での表示。</p>
@@ -762,21 +770,74 @@ details>:last-child{margin-bottom:var(--s3)}
 <script>
 /* 進行的拡張のみ。JS が無効でも本文はすべて読める。 */
 addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => d.open = true));
-document.querySelectorAll('[data-copy-answers]').forEach(btn => btn.addEventListener('click', async () => {
-  const lines = [...document.querySelectorAll('.ask[data-ask]')].flatMap(f => {
-    const picked = f.querySelector('input[type=radio]:checked');
-    const note = (f.querySelector('input[type=text]')?.value || '').trim();
-    if (!picked && !note) return [];
-    return [`${f.dataset.ask} ${f.dataset.title || ''} → ${picked ? picked.value : '（選択なし）'}${note ? ' / ' + note : ''}`];
-  });
-  const text = `「${document.title}」への回答\n` + (lines.length ? lines.join('\n') + '\n未回答の項目は推奨案で進めてください。' : 'すべて推奨案で進めてください。');
-  const out = btn.parentElement.querySelector('textarea');
-  out.hidden = false; out.value = text; out.select();
-  let copied = false;
-  try { await navigator.clipboard.writeText(text); copied = true; }
-  catch { copied = document.execCommand('copy'); /* sandbox 内では Clipboard API が使えない */ }
-  btn.textContent = copied ? 'コピーしました' : '下の文章を選択してコピーしてください';
-}));
+(() => {
+  const KEY = 'artifact-studio:v1:proposal-artifact-studio';
+  const statusEl = document.querySelector('[data-save-state]');
+  const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
+  const readStore = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return null; } };
+  const writeStore = (data) => { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; } };
+
+  const collect = () => {
+    const asks = {};
+    document.querySelectorAll('.ask[data-ask]').forEach(f => {
+      const k = f.dataset.ask;
+      const picked = f.querySelector('input[type=radio]:checked')?.value ?? '';
+      const note = f.querySelector('input[type=text], textarea')?.value ?? '';
+      if (picked || note) asks[k] = { picked, note };
+    });
+    return { asks };
+  };
+
+  const restore = () => {
+    const saved = readStore();
+    if (!saved) return;
+    let restored = 0;
+    document.querySelectorAll('.ask[data-ask]').forEach(f => {
+      const s = saved.asks?.[f.dataset.ask];
+      if (!s) return;
+      if (s.picked) {
+        const r = [...f.querySelectorAll('input[type=radio]')].find(x => x.value === s.picked);
+        if (r) { r.checked = true; restored++; }
+      }
+      const noteEl = f.querySelector('input[type=text], textarea');
+      if (noteEl && s.note) { noteEl.value = s.note; restored++; }
+    });
+    setStatus(restored ? '前回の入力を復元しました（自動保存ON）' : '入力内容はブラウザに自動保存されます');
+  };
+
+  const save = () => {
+    if (writeStore(collect())) setStatus('保存しました（ページを離れても残ります）');
+  };
+
+  restore();
+  document.addEventListener('change', (e) => { if (e.target.closest('.ask[data-ask]')) save(); });
+  document.addEventListener('input', (e) => { if (e.target.closest('.ask[data-ask]')) save(); });
+
+  document.querySelectorAll('[data-reset-answers]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.ask[data-ask] input[type=radio]').forEach(r => r.checked = false);
+    document.querySelectorAll('.ask[data-ask] input[type=text], .ask[data-ask] textarea').forEach(t => t.value = '');
+    try { localStorage.removeItem(KEY); } catch {}
+    const out = btn.closest('.answers')?.querySelector('textarea');
+    if (out) { out.value = ''; out.hidden = true; }
+    setStatus('入力をクリアしました');
+  }));
+
+  document.querySelectorAll('[data-copy-answers]').forEach(btn => btn.addEventListener('click', async () => {
+    const lines = [...document.querySelectorAll('.ask[data-ask]')].flatMap(f => {
+      const picked = f.querySelector('input[type=radio]:checked');
+      const note = (f.querySelector('input[type=text], textarea')?.value || '').trim();
+      if (!picked && !note) return [];
+      return [`${f.dataset.ask} ${f.dataset.title || ''} → ${picked ? picked.value : '（選択なし）'}${note ? ' / ' + note : ''}`];
+    });
+    const text = `「${document.title}」への回答\n` + (lines.length ? lines.join('\n') + '\n未回答の項目は推奨案で進めてください。' : 'すべて推奨案で進めてください。');
+    const out = btn.closest('.answers')?.querySelector('textarea');
+    if (out) { out.hidden = false; out.value = text; out.select(); }
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; }
+    catch { copied = document.execCommand('copy'); /* sandbox 内では Clipboard API が使えない */ }
+    btn.textContent = copied ? 'コピーしました' : '下の文章を選択してコピーしてください';
+  }));
+})();
 </script>
 </body>
 </html>

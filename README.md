@@ -4,6 +4,7 @@ GitHub の個人開発と日本語レポート作成で使う Agent Skills を�
 
 | スキル | 内容 |
 | --- | --- |
+| [artifact-studio](skills/artifact-studio/SKILL.md) | 認知負荷の低い単一ファイル完結 HTML アーティファクトを生成・検証する（Tabler Icons・localStorage 自動保存・0トークン検証付き） |
 | [gh-personal-pr](skills/gh-personal-pr/SKILL.md) | Git と認証済みの GitHub CLI で Issue、PR、CI 確認まで進める |
 | [japanese-report-writing](skills/japanese-report-writing/SKILL.md) | 日本語の学術・実験レポートの構成、分析、推敲を支援する。Typst 雛形付き |
 | [nutmeg-notion-connect](https://github.com/hengin-eer/nutmeg-notion-connect) | `nn` で Notion を読み取る外部スキル |
@@ -25,7 +26,7 @@ GitHub 公開後に登録します。手元で試す場合は、このチェッ�
 利用するプロジェクトのルートで実行します。ユーザー全体に入れる場合は `--global` を加えます。導入後は `$japanese-report-writing` のようにスキル名で呼び出せます。
 
 ```sh
-npx skills add hengin-eer/skills --agent codex --skill gh-personal-pr --skill japanese-report-writing
+npx skills add hengin-eer/skills --agent codex --skill artifact-studio --skill gh-personal-pr --skill japanese-report-writing
 ```
 
 手動導入では、対象のスキルディレクトリを丸ごとプロジェクトの `.agents/skills/` または `~/.agents/skills/` に配置します。 [Codex の配置先](https://developers.openai.com/api/reference/cli)
@@ -35,7 +36,7 @@ npx skills add hengin-eer/skills --agent codex --skill gh-personal-pr --skill ja
 利用するプロジェクトのルートで実行します。
 
 ```sh
-npx skills add hengin-eer/skills --agent antigravity --skill gh-personal-pr --skill japanese-report-writing
+npx skills add hengin-eer/skills --agent antigravity --skill artifact-studio --skill gh-personal-pr --skill japanese-report-writing
 ```
 
 手動導入では、対象のスキルディレクトリを丸ごとプロジェクトの `.agents/skills/` に配置します。 [Antigravity の Agent Skills](https://antigravity.google/docs/skills/)
