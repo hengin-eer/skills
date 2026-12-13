@@ -4,7 +4,7 @@ GitHub の個人開発と日本語レポート作成で使う Agent Skills を�
 
 | スキル | 内容 |
 | --- | --- |
-| [artifact-studio](skills/artifact-studio/SKILL.md) | 認知負荷の低い単一ファイル完結 HTML アーティファクトを生成・検証する（Tabler Icons・localStorage 自動保存・0トークン検証付き） |
+| [artifact-studio](skills/artifact-studio/SKILL.md) | 認知負荷の低い単一ファイル完結 HTML アーティファクトを生成・検証・ポータル公開する（Tabler Icons・localStorage 自動保存・0トークン検証付き） |
 | [gh-personal-pr](skills/gh-personal-pr/SKILL.md) | Git と認証済みの GitHub CLI で Issue、PR、CI 確認まで進める |
 | [japanese-report-writing](skills/japanese-report-writing/SKILL.md) | 日本語の学術・実験レポートの構成、分析、推敲を支援する。Typst 雛形付き |
 | [nutmeg-notion-connect](https://github.com/hengin-eer/nutmeg-notion-connect) | `nn` で Notion を読み取る外部スキル |

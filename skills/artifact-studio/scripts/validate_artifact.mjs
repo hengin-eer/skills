@@ -538,15 +538,22 @@ export function validate(html, { publish = false, template = false, bytes = Buff
   if (!type) report(metaLevel, metaRule, 'meta artifact:type がありません');
   else if (!template && !TYPES.includes(type)) report(metaLevel, metaRule, `artifact:type は ${TYPES.join(' / ')} のいずれかです（現在: ${type}）`);
   const created = meta('artifact:created');
+  const validDate = (s) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  };
   if (!created) report(metaLevel, metaRule, 'meta artifact:created がありません');
-  else if (!template && !/^\d{4}-\d{2}-\d{2}$/.test(created)) report(metaLevel, metaRule, 'artifact:created は YYYY-MM-DD 形式です');
+  else if (!template && !validDate(created)) report(metaLevel, metaRule, 'artifact:created は実在する YYYY-MM-DD 形式です');
   if (!meta('artifact:agent')) report(metaLevel, metaRule, 'meta artifact:agent がありません');
 
   // M11 secrets / S08 PII
   const haystack = decode(html.replace(/data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+/g, 'data:…'));
   for (const [name, re] of SECRETS) {
     const m = re.exec(haystack);
-    if (m) report(publish ? 'ERROR' : 'WARN', 'M11', `${name}らしき文字列があります: ${m[0].slice(0, 8)}…（伏せ字にしてください）`);
+    if (m) report(publish ? 'ERROR' : 'WARN', 'M11', `${name}らしき文字列を検出しました（伏せ字にしてください）`);
   }
   for (const [name, re, keep] of PII) {
     const hits = [...haystack.matchAll(re)].map((m) => m[0]).filter(keep ?? (() => true));

@@ -1,4 +1,4 @@
 interface:
   display_name: "Artifact Studio"
-  short_description: "認知負荷の低い単一ファイル完結HTMLアーティファクトを生成・検証する"
-  default_prompt: "Use $artifact-studio to turn this proposal, comparison, explanation, or report into a self-contained single-page HTML artifact and validate it with validate_artifact.mjs."
+  short_description: "認知負荷の低い単一ファイル完結HTMLアーティファクトを生成・検証・ポータル公開する"
+  default_prompt: "Use $artifact-studio to turn this proposal, comparison, explanation, or report into a self-contained single-page HTML artifact and validate it with validate_artifact.mjs. When invoked with `publish <file.html>`, run the explicit portal publishing flow."
