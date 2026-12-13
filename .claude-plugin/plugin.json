@@ -1,7 +1,7 @@
 {
   "name": "personal-skills",
   "description": "GitHub PR workflows, Japanese academic report writing, and single-file HTML artifact generation.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "author": {
     "name": "hengin-eer"
